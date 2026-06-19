@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản trị — Cổng Kiểm Tra Trực Tuyến</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-deep:#0F1A24;
+    --ink-panel:#16242F;
+    --teal-card:#1C3A4A;
+    --gold:#C9A227;
+    --gold-soft:#E0C158;
+    --paper:#F5F2EA;
+    --muted:#8FA3AD;
+    --line:rgba(245,242,234,0.12);
+    --danger:#C2614C;
+    --danger-soft:rgba(194,97,76,0.14);
+    --success:#4F9B7A;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,162,39,0.08), transparent),
+      var(--ink-deep);
+    color:var(--paper);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+
+  /* ============ GATE (login) ============ */
+  #gateScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .gate-card{
+    width:100%;
+    max-width:380px;
+    background:linear-gradient(180deg, var(--teal-card), rgba(28,58,74,0.7));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:36px 32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .gate-card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--gold), transparent 70%);
+  }
+  .gate-mark{
+    width:42px;height:42px;
+    border:1.5px solid var(--gold);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    color:var(--gold-soft);
+    margin-bottom:18px;
+  }
+  .gate-card h1{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  .gate-card p.sub{
+    color:var(--muted);
+    font-size:13.5px;
+    margin:0 0 26px;
+  }
+  .gate-card label{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .gate-card input{
+    width:100%;
+    background:rgba(15,26,36,0.55);
+    border:1px solid var(--line);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:12px 14px;
+    border-radius:6px;
+    outline:none;
+    margin-bottom:14px;
+  }
+  .gate-card input:focus{ border-color:var(--gold); background:rgba(15,26,36,0.85); }
+  .gate-btn{
+    width:100%;
+    background:var(--gold);
+    color:var(--ink-deep);
+    border:none;
+    font-weight:700;
+    font-size:14.5px;
+    padding:13px 0;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:6px;
+  }
+  .gate-btn:hover{ background:var(--gold-soft); }
+  .gate-error{
+    font-size:12.5px;
+    color:var(--danger);
+    margin-top:14px;
+    padding:10px 12px;
+    background:var(--danger-soft);
+    border:1px solid rgba(194,97,76,0.35);
+    border-radius:6px;
+    display:none;
+  }
+  .gate-error.show{ display:block; }
+  .gate-note{
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:18px;
+    text-align:center;
+  }
+
+  /* ============ APP SHELL ============ */
+  #appScreen{ display:none; }
+  .topbar{
+    border-bottom:1px solid var(--line);
+    padding:20px clamp(20px,5vw,56px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .topbar-brand{ display:flex; align-items:center; gap:12px; }
+  .topbar-mark{
+    width:34px;height:34px;
+    border:1.5px solid var(--gold);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    color:var(--gold-soft);
+  }
+  .topbar-text{ font-family:'Fraunces',serif; font-size:16px; }
+  .topbar-text small{
+    display:block; font-family:'Inter',sans-serif; font-size:10.5px;
+    letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-top:2px;
+  }
+  .logout-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-size:12.5px;
+    padding:8px 16px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .logout-btn:hover{ color:var(--paper); border-color:var(--gold); }
+
+  .tabs{
+    display:flex;
+    gap:6px;
+    padding:18px clamp(20px,5vw,56px) 0;
+    border-bottom:1px solid var(--line);
+  }
+  .tab-btn{
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-size:13.5px;
+    font-weight:600;
+    padding:12px 18px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    margin-bottom:-1px;
+  }
+  .tab-btn.active{ color:var(--gold-soft); border-bottom-color:var(--gold); }
+
+  .panel{ display:none; padding:32px clamp(20px,5vw,56px) 60px; max-width:1180px; margin:0 auto; }
+  .panel.active{ display:block; }
+
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin-bottom:22px; flex-wrap:wrap;
+  }
+  .panel-head h2{ font-family:'Fraunces',serif; font-size:21px; margin:0; }
+  .panel-head p{ color:var(--muted); font-size:13px; margin:4px 0 0; }
+
+  .btn{
+    background:var(--gold);
+    color:var(--ink-deep);
+    border:none;
+    font-weight:700;
+    font-size:13.5px;
+    padding:11px 18px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn:hover{ background:var(--gold-soft); }
+  .btn.ghost{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--paper);
+    font-weight:600;
+  }
+  .btn.ghost:hover{ border-color:var(--gold); }
+  .btn.small{ padding:7px 12px; font-size:12px; }
+  .btn.danger{ background:var(--danger); color:var(--paper); }
+  .btn.danger:hover{ background:#d97259; }
+
+  /* ---- table card ---- */
+  .table-card{
+    background:linear-gradient(180deg, var(--teal-card), rgba(28,58,74,0.55));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  table{ width:100%; border-collapse:collapse; }
+  thead th{
+    text-align:left;
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:14px 20px;
+    border-bottom:1px solid var(--line);
+    font-weight:600;
+  }
+  tbody td{
+    padding:14px 20px;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:rgba(245,242,234,0.03); }
+  .row-actions{ display:flex; gap:8px; }
+  .muted-cell{ color:var(--muted); }
+  .score-pill{
+    display:inline-block;
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    color:var(--gold-soft);
+  }
+  .empty-row td{
+    text-align:center;
+    color:var(--muted);
+    padding:36px 20px;
+  }
+
+  /* ---- inline edit input ---- */
+  .inline-input{
+    width:100%;
+    background:rgba(15,26,36,0.6);
+    border:1px solid var(--gold);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    padding:7px 10px;
+    border-radius:5px;
+    outline:none;
+  }
+
+  /* ---- modal for add school / add student ---- */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(8,14,19,0.65);
+    display:none;
+    align-items:center; justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .modal-backdrop.show{ display:flex; }
+  .modal-box{
+    width:100%; max-width:420px;
+    background:var(--teal-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 28px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .modal-box::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--gold), transparent 70%);
+  }
+  .modal-box h3{ font-family:'Fraunces',serif; font-size:18px; margin:0 0 18px; }
+  .modal-box .field{ margin-bottom:14px; }
+  .modal-box label{
+    display:block; font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:7px;
+  }
+  .modal-box input{
+    width:100%;
+    background:rgba(15,26,36,0.55);
+    border:1px solid var(--line);
+    color:var(--paper);
+    font-size:14px;
+    padding:11px 13px;
+    border-radius:6px;
+    outline:none;
+  }
+  .modal-box input:focus{ border-color:var(--gold); }
+  .modal-actions{ display:flex; gap:10px; margin-top:20px; }
+  .modal-actions .btn{ flex:1; }
+  .modal-error{
+    font-size:12px; color:var(--danger); margin-top:12px;
+    padding:9px 11px; background:var(--danger-soft);
+    border:1px solid rgba(194,97,76,0.35); border-radius:6px; display:none;
+  }
+  .modal-error.show{ display:block; }
+
+  .toast{
+    position:fixed; bottom:24px; right:24px;
+    background:var(--success); color:var(--ink-deep);
+    font-size:13.5px; font-weight:600;
+    padding:13px 20px; border-radius:6px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.3);
+    opacity:0; transform:translateY(8px);
+    transition:opacity 0.25s, transform 0.25s;
+    pointer-events:none;
+    z-index:60;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin-bottom:24px;
+  }
+  @media (max-width:700px){ .stat-row{ grid-template-columns:1fr; } }
+  .stat-box{
+    background:linear-gradient(180deg, var(--teal-card), rgba(28,58,74,0.55));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+  }
+  .stat-box .num{ font-family:'Fraunces',serif; font-size:28px; color:var(--gold-soft); }
+  .stat-box .lbl{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+  .filter-bar{
+    display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;
+  }
+  .filter-bar select, .filter-bar input{
+    background:rgba(15,26,36,0.55);
+    border:1px solid var(--line);
+    color:var(--paper);
+    font-size:13px;
+    padding:9px 12px;
+    border-radius:6px;
+    outline:none;
+  }
+  .filter-bar select:focus, .filter-bar input:focus{ border-color:var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- ============ GATE SCREEN ============ -->
+<div id="gateScreen">
+  <div class="gate-card">
+    <div class="gate-mark">A</div>
+    <h1>Khu vực quản trị</h1>
+    <p class="sub">Nhập mật khẩu quản trị để quản lý trường, học sinh và điểm số.</p>
+    <label for="adminPw">Mật khẩu quản trị</label>
+    <input type="password" id="adminPw" placeholder="••••••••">
+    <button class="gate-btn" id="gateBtn">Đăng nhập</button>
+    <div class="gate-error" id="gateError"></div>
+    <div class="gate-note">Trang này chỉ dành cho giáo viên / quản trị viên.</div>
+  </div>
+</div>
+
+<!-- ============ APP SCREEN ============ -->
+<div id="appScreen">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-mark">A</div>
+      <div class="topbar-text">Quản trị hệ thống<small>Cổng Kiểm Tra Trực Tuyến</small></div>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Đăng xuất</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-panel="panelOverview">Tổng quan</button>
+    <button class="tab-btn" data-panel="panelSchools">Trường</button>
+    <button class="tab-btn" data-panel="panelStudents">Học sinh</button>
+  </div>
+
+  <!-- ---- OVERVIEW ---- -->
+  <div class="panel active" id="panelOverview">
+    <div class="panel-head">
+      <div><h2>Tổng quan</h2><p>Số liệu nhanh về hệ thống.</p></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num" id="statSchools">—</div><div class="lbl">Trường đang quản lý</div></div>
+      <div class="stat-box"><div class="num" id="statStudents">—</div><div class="lbl">Học sinh đã đăng ký</div></div>
+      <div class="stat-box"><div class="num" id="statDone">—</div><div class="lbl">Học sinh đã có điểm</div></div>
+    </div>
+    <div class="panel-head"><div><h2>Bảng xếp hạng hiện tại</h2><p>Top 10 điểm cao nhất toàn hệ thống.</p></div></div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Hạng</th><th>Học sinh</th><th>Trường</th><th>Lớp</th><th>Điểm</th></tr></thead>
+        <tbody id="overviewBoardBody"><tr class="empty-row"><td colspan="5">Đang tải…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ---- SCHOOLS ---- -->
+  <div class="panel" id="panelSchools">
+    <div class="panel-head">
+      <div><h2>Danh sách trường</h2><p>Trường thêm ở đây sẽ tự xuất hiện trong danh sách chọn ở trang chủ.</p></div>
+      <button class="btn" id="openAddSchool">+ Thêm trường</button>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Tên trường</th><th>Mã trường</th><th>Số học sinh</th><th style="width:160px;">Thao tác</th></tr></thead>
+        <tbody id="schoolsBody"><tr class="empty-row"><td colspan="4">Đang tải…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ---- STUDENTS ---- -->
+  <div class="panel" id="panelStudents">
+    <div class="panel-head">
+      <div><h2>Danh sách học sinh</h2><p>Xem, sửa thông tin hoặc đặt lại mật khẩu cho học sinh.</p></div>
+    </div>
+    <div class="filter-bar">
+      <select id="filterSchool"><option value="">Tất cả trường</option></select>
+      <input type="text" id="filterName" placeholder="Tìm theo tên học sinh…">
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Họ và tên</th><th>Trường</th><th>Lớp</th><th>Điểm cao nhất</th><th style="width:160px;">Thao tác</th></tr></thead>
+        <tbody id="studentsBody"><tr class="empty-row"><td colspan="5">Đang tải…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Add / Edit School ============ -->
+<div class="modal-backdrop" id="schoolModal">
+  <div class="modal-box">
+    <h3 id="schoolModalTitle">Thêm trường mới</h3>
+    <div class="field">
+      <label for="schoolNameInput">Tên trường</label>
+      <input type="text" id="schoolNameInput" placeholder="VD: THPT Nguyễn Du">
+    </div>
+    <div class="modal-error" id="schoolModalError"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="schoolModalCancel">Hủy</button>
+      <button class="btn" id="schoolModalSave">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Edit Student ============ -->
+<div class="modal-backdrop" id="studentModal">
+  <div class="modal-box">
+    <h3>Sửa thông tin học sinh</h3>
+    <div class="field">
+      <label for="stuNameInput">Họ và tên</label>
+      <input type="text" id="stuNameInput">
+    </div>
+    <div class="field">
+      <label for="stuClassInput">Lớp</label>
+      <input type="text" id="stuClassInput">
+    </div>
+    <div class="field">
+      <label for="stuPwInput">Mật khẩu (để trống nếu không đổi)</label>
+      <input type="text" id="stuPwInput" placeholder="Đặt lại mật khẩu mới">
+    </div>
+    <div class="modal-error" id="studentModalError"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="studentModalCancel">Hủy</button>
+      <button class="btn" id="studentModalSave">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // =========================================================
+  // CONFIG — đổi mật khẩu quản trị tại đây
+  // =========================================================
+  var ADMIN_PASSWORD = 'admin123';
+
+  // ---------- API helpers ----------
+  async function apiGet(url){
+    var res = await fetch(url);
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Lỗi tải dữ liệu');
+    return data;
+  }
+  async function apiPost(url, body){
+    var res = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Lỗi lưu dữ liệu');
+    return data;
+  }
+  async function apiDelete(url){
+    var res = await fetch(url, { method: 'DELETE' });
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Lỗi xoá dữ liệu');
+    return data;
+  }
+
+  function normalizeKey(str){
+    return str.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/\s+/g,'-')
+      .replace(/[^a-z0-9\-|]/g,'');
+  }
+  function escapeHtml(str){
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+
+  // =========================================================
+  // GATE
+  // =========================================================
+  var gateScreen = document.getElementById('gateScreen');
+  var appScreen = document.getElementById('appScreen');
+  var gateBtn = document.getElementById('gateBtn');
+  var adminPw = document.getElementById('adminPw');
+  var gateError = document.getElementById('gateError');
+
+  function tryLogin(){
+    if(adminPw.value === ADMIN_PASSWORD){
+      sessionStorage.setItem('isAdminAuthed', '1');
+      gateScreen.style.display = 'none';
+      appScreen.style.display = 'block';
+      bootApp();
+    } else {
+      gateError.textContent = 'Mật khẩu không đúng. Vui lòng thử lại.';
+      gateError.classList.add('show');
+    }
+  }
+  gateBtn.addEventListener('click', tryLogin);
+  adminPw.addEventListener('keydown', function(e){ if(e.key === 'Enter') tryLogin(); });
+
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    sessionStorage.removeItem('isAdminAuthed');
+    location.reload();
+  });
+
+  if(sessionStorage.getItem('isAdminAuthed') === '1'){
+    gateScreen.style.display = 'none';
+    appScreen.style.display = 'block';
+    bootApp();
+  }
+
+  // =========================================================
+  // TABS
+  // =========================================================
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabBtns.forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.panel).classList.add('active');
+    });
+  });
+
+  // =========================================================
+  // APP STATE
+  // =========================================================
+  var schoolsCache = [];   // [{id, name}]
+  var studentsCache = [];  // [{key, school, fullname, className, password, bestScore, ...}]
+
+  function appBooted(){ return appScreen.style.display === 'block'; }
+
+  async function bootApp(){
+    await Promise.all([loadSchoolsData(), loadStudentsData()]);
+    renderOverview();
+    renderSchoolsTable();
+    renderStudentsTable();
+    populateSchoolFilter();
+  }
+
+  // ---------- Load data ----------
+  async function loadSchoolsData(){
+    try{
+      var data = await apiGet('/api/schools');
+      schoolsCache = data.schools || [];
+    }catch(e){
+      schoolsCache = [];
+      showToast('Không tải được danh sách trường.');
+    }
+  }
+
+  async function loadStudentsData(){
+    try{
+      var data = await apiGet('/api/students');
+      // API trả về field "key" -> giữ nguyên tên _key để phần render/sự kiện phía dưới không cần đổi
+      studentsCache = (data.students || []).map(function(s){
+        s._key = s.key;
+        return s;
+      });
+    }catch(e){
+      studentsCache = [];
+      showToast('Không tải được danh sách học sinh.');
+    }
+  }
+
+  function schoolName(id){
+    var found = schoolsCache.filter(function(s){ return s.id === id; })[0];
+    return found ? found.name : id;
+  }
+
+  // =========================================================
+  // OVERVIEW
+  // =========================================================
+  function renderOverview(){
+    document.getElementById('statSchools').textContent = schoolsCache.length;
+    document.getElementById('statStudents').textContent = studentsCache.length;
+    var doneCount = studentsCache.filter(function(s){ return typeof s.bestScore === 'number'; }).length;
+    document.getElementById('statDone').textContent = doneCount;
+
+    var ranked = studentsCache
+      .filter(function(s){ return typeof s.bestScore === 'number'; })
+      .sort(function(a,b){ return b.bestScore - a.bestScore; })
+      .slice(0,10);
+
+    var body = document.getElementById('overviewBoardBody');
+    if(ranked.length === 0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="5">Chưa có học sinh nào hoàn thành bài kiểm tra.</td></tr>';
+      return;
+    }
+    body.innerHTML = ranked.map(function(s, idx){
+      return '<tr>' +
+        '<td>' + (idx+1) + '</td>' +
+        '<td>' + escapeHtml(s.fullname) + '</td>' +
+        '<td class="muted-cell">' + escapeHtml(schoolName(s.school)) + '</td>' +
+        '<td class="muted-cell">' + escapeHtml(s.className) + '</td>' +
+        '<td><span class="score-pill">' + s.bestScore + '</span></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  // =========================================================
+  // SCHOOLS PANEL
+  // =========================================================
+  function studentCountFor(schoolId){
+    return studentsCache.filter(function(s){ return s.school === schoolId; }).length;
+  }
+
+  function renderSchoolsTable(){
+    var body = document.getElementById('schoolsBody');
+    if(schoolsCache.length === 0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="4">Chưa có trường nào. Nhấn "+ Thêm trường" để bắt đầu.</td></tr>';
+      return;
+    }
+    body.innerHTML = schoolsCache.map(function(sc){
+      return '<tr data-school-id="' + escapeHtml(sc.id) + '">' +
+        '<td class="school-name-cell">' + escapeHtml(sc.name) + '</td>' +
+        '<td class="muted-cell">' + escapeHtml(sc.id) + '</td>' +
+        '<td class="muted-cell">' + studentCountFor(sc.id) + '</td>' +
+        '<td class="row-actions">' +
+          '<button class="btn ghost small" data-action="edit-school">Sửa</button>' +
+          '<button class="btn danger small" data-action="delete-school">Xoá</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('schoolsBody').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var row = btn.closest('tr');
+    var schoolId = row.getAttribute('data-school-id');
+    var school = schoolsCache.filter(function(s){ return s.id === schoolId; })[0];
+    if(!school) return;
+
+    if(btn.dataset.action === 'edit-school'){
+      openSchoolModal(school);
+    } else if(btn.dataset.action === 'delete-school'){
+      var count = studentCountFor(schoolId);
+      var msg = count > 0
+        ? 'Trường "' + school.name + '" đang có ' + count + ' học sinh. Xoá trường sẽ KHÔNG xoá học sinh, nhưng họ sẽ không còn thuộc trường nào hợp lệ. Vẫn xoá?'
+        : 'Xoá trường "' + school.name + '"?';
+      if(confirm(msg)){
+        apiDelete('/api/schools?id=' + encodeURIComponent(schoolId)).then(async function(){
+          showToast('Đã xoá trường.');
+          await loadSchoolsData();
+          renderSchoolsTable(); renderOverview(); populateSchoolFilter();
+        }).catch(function(err){
+          showToast(err.message);
+        });
+      }
+    }
+  });
+
+  // ---- Add / Edit school modal ----
+  var schoolModal = document.getElementById('schoolModal');
+  var schoolModalTitle = document.getElementById('schoolModalTitle');
+  var schoolNameInput = document.getElementById('schoolNameInput');
+  var schoolModalError = document.getElementById('schoolModalError');
+  var editingSchoolId = null;
+
+  function openSchoolModal(existing){
+    editingSchoolId = existing ? existing.id : null;
+    schoolModalTitle.textContent = existing ? 'Sửa tên trường' : 'Thêm trường mới';
+    schoolNameInput.value = existing ? existing.name : '';
+    schoolModalError.classList.remove('show');
+    schoolModal.classList.add('show');
+    setTimeout(function(){ schoolNameInput.focus(); }, 50);
+  }
+  function closeSchoolModal(){ schoolModal.classList.remove('show'); }
+
+  document.getElementById('openAddSchool').addEventListener('click', function(){ openSchoolModal(null); });
+  document.getElementById('schoolModalCancel').addEventListener('click', closeSchoolModal);
+  schoolModal.addEventListener('click', function(e){ if(e.target === schoolModal) closeSchoolModal(); });
+
+  document.getElementById('schoolModalSave').addEventListener('click', async function(){
+    var name = schoolNameInput.value.trim();
+    if(!name){
+      schoolModalError.textContent = 'Vui lòng nhập tên trường.';
+      schoolModalError.classList.add('show');
+      return;
+    }
+
+    try{
+      if(editingSchoolId){
+        await apiPost('/api/schools', {id: editingSchoolId, name: name});
+        showToast('Đã lưu tên trường.');
+      } else {
+        await apiPost('/api/schools', {name: name});
+        showToast('Đã thêm trường mới.');
+      }
+      closeSchoolModal();
+      await loadSchoolsData();
+      renderSchoolsTable(); renderOverview(); populateSchoolFilter();
+      renderStudentsTable();
+    }catch(err){
+      schoolModalError.textContent = err.message;
+      schoolModalError.classList.add('show');
+    }
+  });
+
+  // =========================================================
+  // STUDENTS PANEL
+  // =========================================================
+  function populateSchoolFilter(){
+    var sel = document.getElementById('filterSchool');
+    var current = sel.value;
+    sel.innerHTML = '<option value="">Tất cả trường</option>' +
+      schoolsCache.map(function(s){ return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>'; }).join('');
+    sel.value = current || '';
+  }
+
+  document.getElementById('filterSchool').addEventListener('change', renderStudentsTable);
+  document.getElementById('filterName').addEventListener('input', renderStudentsTable);
+
+  function renderStudentsTable(){
+    var schoolFilter = document.getElementById('filterSchool').value;
+    var nameFilter = document.getElementById('filterName').value.trim().toLowerCase();
+
+    var filtered = studentsCache.filter(function(s){
+      if(schoolFilter && s.school !== schoolFilter) return false;
+      if(nameFilter && s.fullname.toLowerCase().indexOf(nameFilter) === -1) return false;
+      return true;
+    });
+
+    filtered.sort(function(a,b){ return a.fullname.localeCompare(b.fullname, 'vi'); });
+
+    var body = document.getElementById('studentsBody');
+    if(filtered.length === 0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="5">Không có học sinh phù hợp.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = filtered.map(function(s){
+      var scoreLabel = typeof s.bestScore === 'number' ? ('<span class="score-pill">' + s.bestScore + '</span>') : '<span class="muted-cell">Chưa có</span>';
+      return '<tr data-student-key="' + escapeHtml(s._key) + '">' +
+        '<td>' + escapeHtml(s.fullname) + '</td>' +
+        '<td class="muted-cell">' + escapeHtml(schoolName(s.school)) + '</td>' +
+        '<td class="muted-cell">' + escapeHtml(s.className) + '</td>' +
+        '<td>' + scoreLabel + '</td>' +
+        '<td class="row-actions">' +
+          '<button class="btn ghost small" data-action="edit-student">Sửa</button>' +
+          '<button class="btn danger small" data-action="delete-student">Xoá</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('studentsBody').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var row = btn.closest('tr');
+    var key = row.getAttribute('data-student-key');
+    var student = studentsCache.filter(function(s){ return s._key === key; })[0];
+    if(!student) return;
+
+    if(btn.dataset.action === 'edit-student'){
+      openStudentModal(student);
+    } else if(btn.dataset.action === 'delete-student'){
+      if(confirm('Xoá học sinh "' + student.fullname + '"? Hành động này không thể hoàn tác.')){
+        apiDelete('/api/students?key=' + encodeURIComponent(key)).then(async function(){
+          showToast('Đã xoá học sinh.');
+          await loadStudentsData();
+          renderStudentsTable(); renderOverview();
+        }).catch(function(err){ showToast(err.message); });
+      }
+    }
+  });
+
+  // ---- Edit student modal ----
+  var studentModal = document.getElementById('studentModal');
+  var stuNameInput = document.getElementById('stuNameInput');
+  var stuClassInput = document.getElementById('stuClassInput');
+  var stuPwInput = document.getElementById('stuPwInput');
+  var studentModalError = document.getElementById('studentModalError');
+  var editingStudentKey = null;
+
+  function openStudentModal(student){
+    editingStudentKey = student._key;
+    stuNameInput.value = student.fullname;
+    stuClassInput.value = student.className;
+    stuPwInput.value = '';
+    studentModalError.classList.remove('show');
+    studentModal.classList.add('show');
+    setTimeout(function(){ stuNameInput.focus(); }, 50);
+  }
+  function closeStudentModal(){ studentModal.classList.remove('show'); }
+
+  document.getElementById('studentModalCancel').addEventListener('click', closeStudentModal);
+  studentModal.addEventListener('click', function(e){ if(e.target === studentModal) closeStudentModal(); });
+
+  document.getElementById('studentModalSave').addEventListener('click', async function(){
+    var name = stuNameInput.value.trim();
+    var className = stuClassInput.value.trim();
+    var newPw = stuPwInput.value;
+
+    if(!name || !className){
+      studentModalError.textContent = 'Vui lòng điền đầy đủ họ tên và lớp.';
+      studentModalError.classList.add('show');
+      return;
+    }
+    if(newPw && newPw.length < 4){
+      studentModalError.textContent = 'Mật khẩu mới phải có ít nhất 4 ký tự.';
+      studentModalError.classList.add('show');
+      return;
+    }
+
+    var body = { key: editingStudentKey, fullname: name, className: className };
+    if(newPw) body.password = newPw;
+
+    try{
+      await apiPost('/api/students', body);
+      showToast('Đã lưu thông tin học sinh.');
+      closeStudentModal();
+      await loadStudentsData();
+      renderStudentsTable(); renderOverview();
+    }catch(err){
+      studentModalError.textContent = err.message;
+      studentModalError.classList.add('show');
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
